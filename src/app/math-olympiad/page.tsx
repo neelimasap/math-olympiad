@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Sparkles,
   Star,
-  Sword,
   Trophy,
   Zap,
 } from "lucide-react";
@@ -102,23 +101,6 @@ function TimerBar({ timeLeft, total }: { timeLeft: number; total: number }) {
   );
 }
 
-function HomeMissionCard({
-  title,
-  body,
-  icon,
-}: {
-  title: string;
-  body: string;
-  icon: ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-white backdrop-blur">
-      <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15">{icon}</div>
-      <p className="text-sm font-black uppercase tracking-wide text-white/80">{title}</p>
-      <p className="mt-1 text-sm text-white/75">{body}</p>
-    </div>
-  );
-}
 
 export default function MathOlympiadPage() {
   const { progress, recordAttempt, getMaxLevelForTopic, getAccuracy, resetProgress } = useProgress();
@@ -314,165 +296,125 @@ export default function MathOlympiadPage() {
   }
 
   if (gameState === "home") {
-    const accuracyPct =
-      progress.totalAttempted > 0 ? Math.round((progress.totalCorrect / progress.totalAttempted) * 100) : 0;
+    const accuracyPct = progress.totalAttempted > 0
+      ? Math.round((progress.totalCorrect / progress.totalAttempted) * 100) : 0;
 
     return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,#6d28d9_0%,#312e81_45%,#111827_100%)] px-4 py-5">
-        <div className="mx-auto max-w-5xl">
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-5 text-center shadow-2xl backdrop-blur sm:p-6">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.18),transparent_28%),radial-gradient(circle_at_80%_0%,rgba(250,204,21,0.15),transparent_24%)]" />
-            <div className="relative">
-              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-white/15 shadow-lg">
-                <Trophy className="h-8 w-8 text-amber-300" />
-              </div>
-              <h1 className="text-3xl font-black tracking-tight text-white drop-shadow-lg sm:text-4xl">Math Olympiad</h1>
-              <p className="mt-1 text-base font-medium text-purple-100 sm:text-lg">AMC 8 ? MATHCOUNTS ? MOEMS ? Grades 5 and 6</p>
-              <p className="mx-auto mt-3 max-w-2xl text-sm text-white/80">
-                Train like a puzzle hero. Every question now comes with a clearer coach explanation, more guidance about
-                why answers are right or wrong, and clickable strategy cards to explore.
-              </p>
+      <div className="min-h-screen bg-[radial-gradient(circle_at_top,#6d28d9_0%,#312e81_45%,#111827_100%)] px-4 py-6">
+        <div className="mx-auto max-w-lg">
+
+          {/* Hero */}
+          <div className="mb-5 text-center">
+            <div className="mx-auto mb-2 flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-white/15"
+              style={{ boxShadow: "0 4px 0 0 rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)" }}>
+              <Trophy className="h-8 w-8 text-amber-300" />
             </div>
+            <h1 className="font-baloo text-3xl font-black text-white">Math Olympiad</h1>
+            <p className="mt-1 text-sm font-semibold text-purple-200">AMC 8 · MATHCOUNTS · Grades 5–6</p>
           </div>
 
+          {/* Stats row — only if played */}
           {progress.totalAttempted > 0 && (
-            <div className="mt-4 grid gap-3 rounded-[2rem] border border-white/15 bg-white/10 p-3 text-white backdrop-blur sm:grid-cols-4">
-              <div className="rounded-2xl bg-white/8 p-3 text-center">
-                <div className="text-3xl font-black">{progress.totalCorrect}</div>
-                <div className="text-xs uppercase tracking-wide text-white/60">Correct</div>
-              </div>
-              <div className="rounded-2xl bg-white/8 p-3 text-center">
-                <div className="text-3xl font-black">{accuracyPct}%</div>
-                <div className="text-xs uppercase tracking-wide text-white/60">Accuracy</div>
-              </div>
-              <div className="rounded-2xl bg-white/8 p-3 text-center">
-                <div className="text-3xl font-black">{progress.totalAttempted}</div>
-                <div className="text-xs uppercase tracking-wide text-white/60">Attempted</div>
-              </div>
-              <div className="rounded-2xl bg-white/8 p-3 text-center">
-                <div className="text-3xl font-black">{progress.streak}</div>
-                <div className="text-xs uppercase tracking-wide text-white/60">Day Streak</div>
-              </div>
+            <div className="mb-4 grid grid-cols-4 gap-2">
+              {[
+                { label: "Correct", value: progress.totalCorrect, icon: "✅" },
+                { label: "Accuracy", value: `${accuracyPct}%`, icon: "🎯" },
+                { label: "Played", value: progress.totalAttempted, icon: "🎮" },
+                { label: "Streak", value: progress.streak, icon: "🔥" },
+              ].map(({ label, value, icon }) => (
+                <div key={label} className="rounded-2xl bg-white/10 py-3 text-center backdrop-blur"
+                  style={{ border: "1px solid rgba(255,255,255,0.15)" }}>
+                  <div className="text-lg">{icon}</div>
+                  <div className="font-baloo text-lg font-black text-white">{value}</div>
+                  <div className="text-[9px] font-bold uppercase tracking-wide text-white/50">{label}</div>
+                </div>
+              ))}
             </div>
           )}
 
-          <div className="mt-4">
-            <h2 className="mb-3 text-center text-sm font-semibold uppercase tracking-[0.3em] text-white/70">
-              Choose Your Challenge
-            </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {(Object.entries(topicConfig) as [Topic, (typeof topicConfig)[Topic]][]).map(([key, topic]) => {
-                const accuracy = getAccuracy(key);
-                const level = progress.topics[key].currentLevel;
-
-                return (
-                  <button
-                    key={key}
-                    onClick={() => {
-                      setSelectedTopic(key);
-                      setGameState("topic-detail");
-                    }}
-                    className={`group rounded-[1.5rem] border-2 border-white/20 bg-gradient-to-br ${topic.gradient} p-3 text-left shadow-xl transition-all duration-200 hover:scale-105 active:scale-95`}
-                  >
-                    <div className="mb-1 text-2xl sm:text-3xl">{topic.emoji}</div>
-                    <div className="text-sm font-bold leading-tight text-white">{topic.name}</div>
-                    <div className="mt-1 flex justify-between text-xs text-white/70">
-                      <span>Level {level}</span>
-                      {accuracy > 0 && <span>{accuracy}%</span>}
-                    </div>
-                    <div className="mt-2 rounded-2xl bg-white/10 px-2.5 py-2 text-[11px] text-white/80">
-                      Tap to open this challenge
-                    </div>
-                    {accuracy > 0 ? (
-                      <div className="mt-2 h-1 rounded-full bg-white/20">
-                        <div className="h-1 rounded-full bg-white/80" style={{ width: `${accuracy}%` }} />
-                      </div>
-                    ) : (
-                      <div className="mt-2 flex gap-1">
-                        {[1, 2, 3].map((i) => (
-                          <div key={i} className="h-1 w-4 rounded-full bg-white/30" />
-                        ))}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-
-              <button
-                onClick={() => startGame("mixed")}
-                className="col-span-2 flex items-center gap-4 rounded-[1.5rem] border-2 border-white/20 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 p-4 text-left shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-95 sm:col-span-3"
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-[1rem] bg-white/15">
-                  <Sparkles className="h-7 w-7 text-white" />
-                </div>
-                <div>
-                  <div className="text-lg font-black text-white">Mixed Challenge</div>
-                  <div className="text-sm text-white/75">All 6 topics ? adaptive difficulty ? 10 questions</div>
-                  <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/75">
-                    Fast warmup with every topic
+          {/* Topic grid */}
+          <p className="font-baloo mb-3 text-center text-xs font-black uppercase tracking-widest text-white/60">
+            Pick Your Battle
+          </p>
+          <div className="mb-3 grid grid-cols-2 gap-3">
+            {(Object.entries(topicConfig) as [Topic, typeof topicConfig[Topic]][]).map(([key, topic]) => {
+              const accuracy = getAccuracy(key);
+              const level = progress.topics[key].currentLevel;
+              const levelLabel = level === 3 ? "👑" : level === 2 ? "⭐" : "🌱";
+              return (
+                <button
+                  key={key}
+                  onClick={() => { setSelectedTopic(key); setGameState("topic-detail"); }}
+                  className={`cursor-pointer rounded-[1.5rem] bg-gradient-to-br ${topic.gradient} p-4 text-left transition-all duration-200 active:scale-95`}
+                  style={{ boxShadow: "0 5px 0 0 rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)", border: "2px solid rgba(255,255,255,0.2)" }}
+                >
+                  <div className="mb-2 text-3xl">{topic.emoji}</div>
+                  <div className="font-baloo text-sm font-black leading-tight text-white">{topic.name}</div>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-xs font-bold text-white/70">{levelLabel} Lv {level}</span>
+                    {accuracy > 0 && <span className="text-xs font-bold text-white/70">{accuracy}%</span>}
                   </div>
-                </div>
-              </button>
-            </div>
+                  {accuracy > 0 ? (
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
+                      <div className="h-full rounded-full bg-white/80" style={{ width: `${accuracy}%` }} />
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex gap-1">
+                      {[1,2,3].map(i => <div key={i} className="h-1.5 w-4 rounded-full bg-white/30" />)}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="mt-4 flex gap-3">
+          {/* Mixed Challenge */}
+          <button
+            onClick={() => startGame("mixed")}
+            className="mb-4 flex w-full cursor-pointer items-center gap-4 rounded-[1.5rem] bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 p-4 transition-all duration-200 active:scale-[0.98]"
+            style={{ boxShadow: "0 5px 0 0 rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)", border: "2px solid rgba(255,255,255,0.25)" }}
+          >
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20">
+              <Sparkles className="h-6 w-6 text-white" />
+            </div>
+            <div className="text-left">
+              <div className="font-baloo text-base font-black text-white">Mixed Challenge ⚡</div>
+              <div className="text-xs text-white/75">All 6 topics · adaptive difficulty</div>
+            </div>
+          </button>
+
+          {/* Action buttons */}
+          <div className="flex gap-3">
             <button
               onClick={() => setGameState("study-plan")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 font-bold text-white transition-all hover:bg-white/20"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white/10 py-3.5 font-baloo font-black text-white transition-all duration-200 active:scale-95 hover:bg-white/20"
+              style={{ border: "2px solid rgba(255,255,255,0.15)", boxShadow: "0 3px 0 0 rgba(0,0,0,0.2)" }}
             >
-              <BookOpen className="h-5 w-5" />
-              8-Week Study Plan
+              <BookOpen className="h-4 w-4" />
+              Study Plan
             </button>
             <button
               onClick={() => setHomeSkillTopic("number-theory")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 font-bold text-white transition-all hover:bg-white/20"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white/10 py-3.5 font-baloo font-black text-white transition-all duration-200 active:scale-95 hover:bg-white/20"
+              style={{ border: "2px solid rgba(255,255,255,0.15)", boxShadow: "0 3px 0 0 rgba(0,0,0,0.2)" }}
             >
-              <BookOpen className="h-5 w-5" />
-              Skills Library
+              <Zap className="h-4 w-4" />
+              Skill Cards
             </button>
             {progress.totalAttempted > 0 && (
               <button
-                onClick={() => {
-                  if (confirm("Reset all progress?")) resetProgress();
-                }}
-                className="rounded-2xl bg-white/10 px-4 py-3 font-bold text-white/70 transition-all hover:bg-rose-500/30 hover:text-white"
+                onClick={() => { if (confirm("Reset all progress?")) resetProgress(); }}
+                className="cursor-pointer rounded-2xl bg-white/10 px-4 py-3.5 text-white/60 transition-all hover:bg-rose-500/30 hover:text-white"
+                style={{ border: "2px solid rgba(255,255,255,0.15)", boxShadow: "0 3px 0 0 rgba(0,0,0,0.2)" }}
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            <HomeMissionCard
-              title="Today's Mission"
-              body="Pick a topic, win stars, and unlock tougher levels by thinking like a detective instead of rushing."
-              icon={<Sword className="h-5 w-5 text-amber-200" />}
-            />
-            <HomeMissionCard
-              title="Coach Mode"
-              body="Wrong answers are not dead ends anymore. The app now explains what trick fooled you and what to do next time."
-              icon={<MessageCircle className="h-5 w-5 text-cyan-200" />}
-            />
-            <HomeMissionCard
-              title="Power Ups"
-              body="Use hints, build streaks, and tap the topic chips to learn secret strategies before you play."
-              icon={<Sparkles className="h-5 w-5 text-pink-200" />}
-            />
-          </div>
-
-          <div className="mt-4 rounded-[2rem] border border-white/15 bg-white/10 p-5 text-white backdrop-blur">
-            <p className="mb-3 text-sm font-black uppercase tracking-wide text-white">How To Play</p>
-            <div className="grid gap-2 text-sm text-white/80 sm:grid-cols-2">
-              <span>3 lives. Miss too many and the round ends.</span>
-              <span>30 seconds per question, so think fast but not sloppy.</span>
-              <span>Hints help, but they cost a tiny score bonus.</span>
-              <span>Win streaks to stack bonus points.</span>
-              <span>Three correct in a topic unlocks harder levels.</span>
-              <span>Every finished question now includes a coach explanation.</span>
-            </div>
-          </div>
         </div>
+
+        {/* SkillSheet for home Skill Cards button */}
         {homeSkillTopic && (
           <SkillSheet topic={homeSkillTopic} onClose={() => setHomeSkillTopic(null)} />
         )}
