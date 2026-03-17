@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { topicConfig, type Topic } from "@/lib/math-questions";
 import { TOPIC_DETAIL, getFormulaGuide, getSubtopicGuide } from "@/lib/topic-detail";
 import type { ProgressState } from "@/hooks/useProgress";
-import ReferenceSheet from "./ReferenceSheet";
 
 export default function TopicDetailScreen({
   topic,
@@ -25,7 +24,6 @@ export default function TopicDetailScreen({
   const accuracy = getAccuracy(topic);
   const tp = progress.topics[topic];
   const level = tp.currentLevel;
-  const [showRef, setShowRef] = useState(false);
   const [qCount, setQCount] = useState(10);
   const [activeSubtopic, setActiveSubtopic] = useState(detail.subtopics[0]);
   const [activeFormulaLabel, setActiveFormulaLabel] = useState<string | null>(detail.keyFormulas[0]?.label ?? null);
@@ -35,32 +33,26 @@ export default function TopicDetailScreen({
 
   return (
     <div className={`min-h-screen bg-gradient-to-br ${cfg.gradient} flex flex-col`}>
-      {showRef && <ReferenceSheet topic={topic} onClose={() => setShowRef(false)} />}
-
-      <div className="flex items-center justify-between px-4 pt-3 pb-2">
+      <div className="flex items-center px-4 pt-3 pb-2">
         <button onClick={onBack} className="text-white/80 hover:text-white transition-colors">
           <ArrowLeft className="h-6 w-6" />
         </button>
-        <button
-          onClick={() => setShowRef(true)}
-          className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-full px-3 py-1.5 transition-all"
-        >
-          <FileText className="h-3.5 w-3.5" /> Reference Sheet
-        </button>
       </div>
 
-      <div className="px-6 pb-3 text-white">
-        <div className="text-3xl mb-1">{cfg.emoji}</div>
-        <h1 className="text-2xl font-black">{cfg.name}</h1>
-        <div className="flex items-center gap-3 mt-2">
-          <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-bold">
-            Level {level}{level === 3 ? " 🏆" : level === 2 ? " ⭐" : ""}
-          </span>
-          {tp.attempted > 0 && (
-            <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-bold">
-              {accuracy}% accuracy ({tp.correct}/{tp.attempted})
+      <div className="px-4 pb-2 text-white flex items-center gap-3">
+        <span className="text-2xl">{cfg.emoji}</span>
+        <div>
+          <h1 className="text-lg font-black leading-tight">{cfg.name}</h1>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="bg-white/20 rounded-full px-2 py-0.5 text-xs font-bold">
+              Level {level}{level === 3 ? " 🏆" : level === 2 ? " ⭐" : ""}
             </span>
-          )}
+            {tp.attempted > 0 && (
+              <span className="bg-white/20 rounded-full px-2 py-0.5 text-xs font-bold">
+                {accuracy}% ({tp.correct}/{tp.attempted})
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

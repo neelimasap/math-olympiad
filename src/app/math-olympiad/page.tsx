@@ -17,7 +17,6 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { getAdaptiveQuestions, getLevelOneTrack, getLevelUpMessage } from "@/lib/adaptive";
 import { buildCoachExplanation } from "@/lib/mathCoach";
 import { topicConfig, type Question, type Topic } from "@/lib/math-questions";
@@ -145,8 +144,8 @@ export default function MathOlympiadPage() {
   const [showReview, setShowReview] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const router = useRouter();
   const [showSkillSheet, setShowSkillSheet] = useState(false);
+  const [homeSkillTopic, setHomeSkillTopic] = useState<Topic | null>(null);
 
   const currentQ = questions[qIndex];
   const cfg = filter === "mixed" ? MIXED_CONFIG : topicConfig[filter];
@@ -426,10 +425,10 @@ export default function MathOlympiadPage() {
               8-Week Study Plan
             </button>
             <button
-              onClick={() => router.push("/math-olympiad/skills")}
+              onClick={() => setHomeSkillTopic("number-theory")}
               className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 font-bold text-white transition-all hover:bg-white/20"
             >
-              <FileText className="h-5 w-5" />
+              <BookOpen className="h-5 w-5" />
               Skills Library
             </button>
             {progress.totalAttempted > 0 && (
@@ -474,6 +473,9 @@ export default function MathOlympiadPage() {
             </div>
           </div>
         </div>
+        {homeSkillTopic && (
+          <SkillSheet topic={homeSkillTopic} onClose={() => setHomeSkillTopic(null)} />
+        )}
       </div>
     );
   }
