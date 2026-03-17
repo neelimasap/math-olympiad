@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowLeft, FileText } from "lucide-react";
 import { topicConfig, type Topic } from "@/lib/math-questions";
-import { TOPIC_DETAIL } from "@/lib/topic-detail";
+import { TOPIC_DETAIL, getFormulaGuide, getSubtopicGuide } from "@/lib/topic-detail";
 import type { ProgressState } from "@/hooks/useProgress";
 import ReferenceSheet from "./ReferenceSheet";
 
@@ -27,12 +27,17 @@ export default function TopicDetailScreen({
   const level = tp.currentLevel;
   const [showRef, setShowRef] = useState(false);
   const [qCount, setQCount] = useState(10);
+  const [activeSubtopic, setActiveSubtopic] = useState(detail.subtopics[0]);
+  const [activeFormulaLabel, setActiveFormulaLabel] = useState<string | null>(detail.keyFormulas[0]?.label ?? null);
+  const activeGuide = getSubtopicGuide(topic, activeSubtopic);
+  const activeFormula = detail.keyFormulas.find((formula) => formula.label === activeFormulaLabel) ?? detail.keyFormulas[0];
+  const formulaGuide = activeFormula ? getFormulaGuide(topic, activeFormula.label, activeFormula.formula) : null;
 
   return (
     <div className={`min-h-screen bg-gradient-to-br ${cfg.gradient} flex flex-col`}>
       {showRef && <ReferenceSheet topic={topic} onClose={() => setShowRef(false)} />}
 
-      <div className="flex items-center justify-between px-4 pt-5 pb-3">
+      <div className="flex items-center justify-between px-4 pt-3 pb-2">
         <button onClick={onBack} className="text-white/80 hover:text-white transition-colors">
           <ArrowLeft className="h-6 w-6" />
         </button>
@@ -44,9 +49,9 @@ export default function TopicDetailScreen({
         </button>
       </div>
 
-      <div className="px-6 pb-4 text-white">
-        <div className="text-5xl mb-2">{cfg.emoji}</div>
-        <h1 className="text-3xl font-black">{cfg.name}</h1>
+      <div className="px-6 pb-3 text-white">
+        <div className="text-3xl mb-1">{cfg.emoji}</div>
+        <h1 className="text-2xl font-black">{cfg.name}</h1>
         <div className="flex items-center gap-3 mt-2">
           <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-bold">
             Level {level}{level === 3 ? " 🏆" : level === 2 ? " ⭐" : ""}
@@ -61,21 +66,104 @@ export default function TopicDetailScreen({
 
       <div className="flex-1 bg-white rounded-t-3xl px-5 pt-6 pb-8 overflow-y-auto">
         <h2 className="font-black text-gray-700 text-sm uppercase tracking-wide mb-3">What&apos;s Covered</h2>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-cyan-700">Tap a chip to switch the lesson card</p>
+          <p className="text-xs text-gray-500">Selected: <span className="font-bold text-gray-700">{activeSubtopic}</span></p>
+        </div>
         <div className="flex flex-wrap gap-2 mb-5">
-          {detail.subtopics.map((s) => (
-            <span key={s} className={`text-xs font-semibold px-2.5 py-1 rounded-full ${cfg.badge}`}>{s}</span>
-          ))}
+          {detail.subtopics.map((s) => {
+            const guide = getSubtopicGuide(topic, s);
+            const isActive = activeSubtopic === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveSubtopic(s)}
+                className={`group inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-300 ${
+                  isActive
+                    ? `${cfg.badge} border-current scale-105 shadow-md ring-2 ring-cyan-200`
+                    : "border-gray-200 bg-white text-gray-700 shadow-sm hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-50"
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ${
+                    isActive ? "bg-white/80 text-cyan-700" : "bg-gray-100 text-gray-500 group-hover:bg-white"
+                  }`}
+                >
+                  {guide.icon}
+                </span>
+                <span>{s}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mb-5 rounded-2xl border border-cyan-100 bg-cyan-50 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-lg font-black text-cyan-700 shadow-sm">
+              {activeGuide.icon}
+            </div>
+            <div>
+              <p className="text-xs font-black uppercase tracking-wide text-cyan-700">Learn This Idea</p>
+              <h3 className="text-lg font-black text-gray-800">{activeSubtopic}</h3>
+            </div>
+          </div>
+          <div className="mt-3 grid gap-3 rounded-2xl bg-white/90 p-4 shadow-sm">
+            <div className="rounded-xl bg-cyan-50 p-3">
+              <p className="text-xs font-black uppercase tracking-wide text-cyan-700">Easy Words</p>
+              <p className="mt-1 text-sm text-gray-700">{activeGuide.kidSummary}</p>
+            </div>
+            <div className="rounded-xl bg-sky-50 p-3">
+              <p className="text-xs font-black uppercase tracking-wide text-sky-700">Picture It</p>
+              <p className="mt-1 text-sm text-gray-700">{activeGuide.pictureIt}</p>
+            </div>
+            <div className="rounded-xl bg-indigo-50 p-3">
+              <p className="text-xs font-black uppercase tracking-wide text-indigo-700">First Step</p>
+              <p className="mt-1 text-sm text-gray-700">{activeGuide.firstStep}</p>
+            </div>
+            <div className="rounded-xl bg-amber-50 p-3">
+              <p className="text-xs font-black uppercase tracking-wide text-amber-700">Try One</p>
+              <p className="mt-1 text-sm text-gray-700">{activeGuide.miniExample}</p>
+            </div>
+          </div>
         </div>
 
         <h2 className="font-black text-gray-700 text-sm uppercase tracking-wide mb-3">Key Formulas</h2>
         <div className="space-y-2 mb-5">
           {detail.keyFormulas.map((f) => (
-            <div key={f.label} className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+            <button
+              key={f.label}
+              type="button"
+              onClick={() => setActiveFormulaLabel(f.label)}
+              className={`w-full rounded-xl border px-3 py-2 text-left transition-all ${
+                activeFormula?.label === f.label
+                  ? "border-indigo-300 bg-indigo-50 shadow-sm"
+                  : "bg-gray-50 border-gray-200 hover:border-indigo-200 hover:bg-indigo-50/60"
+              }`}
+            >
               <div className="text-xs font-bold text-gray-500">{f.label}</div>
               <div className="text-sm font-mono text-gray-800 mt-0.5">{f.formula}</div>
-            </div>
+            </button>
           ))}
         </div>
+        {activeFormula && formulaGuide && (
+          <div className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+            <p className="text-xs font-black uppercase tracking-wide text-indigo-700">Learn This Formula</p>
+            <h3 className="mt-1 text-lg font-black text-gray-800">{activeFormula.label}</h3>
+            <p className="mt-3 text-sm text-gray-700">
+              <span className="font-bold">Easy words:</span> {formulaGuide.idea}
+            </p>
+            <p className="mt-2 text-sm text-gray-700">
+              <span className="font-bold">Picture it:</span> {formulaGuide.pictureIt}
+            </p>
+            <p className="mt-2 text-sm text-gray-700">
+              <span className="font-bold">How to use it:</span> {formulaGuide.howToUse}
+            </p>
+            <p className="mt-2 text-sm text-gray-700">
+              <span className="font-bold">Try one:</span> {formulaGuide.tryOne}
+            </p>
+          </div>
+        )}
 
         <h2 className="font-black text-gray-700 text-sm uppercase tracking-wide mb-3">⚠️ Don&apos;t Fall for These</h2>
         <div className="space-y-2 mb-5">
