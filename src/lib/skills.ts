@@ -31,7 +31,10 @@ function parseSkill(raw: string): ParsedSkill {
 
   return {
     subtopics: sections["Subtopics"] ?? "",
-    formulas: sections["Key Formulas"] ?? "",
+    formulas: (sections["Key Formulas"] ?? sections["The 8 Core Strategies"] ?? "") +
+              (sections["Pythagorean Triples (memorise all four)"]
+                ? "\n\n" + sections["Pythagorean Triples (memorise all four)"]
+                : ""),
     traps,
     strategy: sections["Boss Level Strategy"] ?? "",
     tips,
