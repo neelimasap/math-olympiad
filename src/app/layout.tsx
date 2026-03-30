@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Baloo_2, Comic_Neue } from "next/font/google";
 import "./globals.css";
-import { AppShell } from "@/components/app-shell";
 
 const baloo = Baloo_2({
   variable: "--font-baloo",
@@ -9,10 +8,10 @@ const baloo = Baloo_2({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const nunito = Nunito({
-  variable: "--font-nunito",
+const comicNeue = Comic_Neue({
+  variable: "--font-comic-neue",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["300", "400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -23,8 +22,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${baloo.variable} ${nunito.variable} font-nunito antialiased`}>
-        <AppShell>{children}</AppShell>
+      <body className={`${baloo.variable} ${comicNeue.variable} font-comic-neue antialiased`}>
+        {children}
       </body>
     </html>
   );

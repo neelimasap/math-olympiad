@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Math Olympiad Practice App
+
+A Next.js application centered on an interactive math practice experience at `src/app/math-olympiad/page.tsx`.
+
+## Documentation
+
+- [CLAUDE.md](./CLAUDE.md) — Claude Code instructions and coding rules
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — App structure and key files
+- [DATA_FORMAT.md](./DATA_FORMAT.md) — Data model reference
+- [TASKS.md](./TASKS.md) — Task workflow guide
+
+## Current App Focus
+
+The main user flow currently includes:
+
+- topic selection
+- topic detail exploration
+- adaptive question sessions
+- result review with coaching explanations
+- local progress tracking
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Lucide React
 
 ## Getting Started
 
-First, run the development server:
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Windows PowerShell systems where `npm.ps1` is blocked, use:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm.cmd run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Validation
 
-To learn more about Next.js, take a look at the following resources:
+Run lint:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If PowerShell blocks `npm.ps1`, use:
 
-## Deploy on Vercel
+```bash
+npm.cmd run lint
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+repo/
+  CLAUDE.md        ← Claude Code instructions
+  ARCHITECTURE.md  ← App structure
+  DATA_FORMAT.md   ← Data model reference
+  TASKS.md         ← Task workflow guide
+  README.md
+  docs/plans/      ← Historical implementation plans
+  src/
+```
+
+## Notes
+
+- Educational content and progression rules live under `src/lib/`
+- Feature UI lives under `src/components/`
+- App routes live under `src/app/`
+- Progress is stored locally in the browser

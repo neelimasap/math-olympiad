@@ -6,6 +6,11 @@ export type Topic =
   | "counting"
   | "strategies";
 
+export interface SolutionStep {
+  step: string;
+  explanation: string;
+}
+
 export interface Question {
   id: number;
   topic: Topic;
@@ -15,6 +20,8 @@ export interface Question {
   correct: number;
   explanation: string;
   hint: string;
+  figure?: string;        // inline SVG for geometry diagrams
+  solution?: SolutionStep[]; // step-by-step worked solution
 }
 
 export const topicConfig: Record<
@@ -65,8 +72,25 @@ export const topicConfig: Record<
   },
 };
 
+import { NUMBER_THEORY_QUESTIONS } from "./questions/number-theory";
+import { FRACTIONS_QUESTIONS } from "./questions/fractions";
+import { GEOMETRY_QUESTIONS } from "./questions/geometry";
+import { PATTERNS_QUESTIONS } from "./questions/patterns";
+import { COUNTING_QUESTIONS } from "./questions/counting";
+import { STRATEGIES_QUESTIONS } from "./questions/strategies";
+
 export const ALL_QUESTIONS: Question[] = [
-  // ── Number Theory ─────────────────────────────────────────────────────────
+  ...NUMBER_THEORY_QUESTIONS,
+  ...FRACTIONS_QUESTIONS,
+  ...GEOMETRY_QUESTIONS,
+  ...PATTERNS_QUESTIONS,
+  ...COUNTING_QUESTIONS,
+  ...STRATEGIES_QUESTIONS,
+];
+
+// Legacy inline questions removed — kept here as a tombstone comment
+// to prevent accidental re-introduction. All questions live in ./questions/
+const _REMOVED = [
   {
     id: 1, topic: "number-theory", level: 1,
     question: "What is the GCF (Greatest Common Factor) of 12 and 18?",

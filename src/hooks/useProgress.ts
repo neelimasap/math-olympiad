@@ -2,23 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { Topic } from "@/lib/math-questions";
+import { dbService, type ProgressState, type TopicProgress } from "@/lib/database";
 
-export interface TopicProgress {
-  attempted: number;
-  correct: number;
-  currentLevel: 1 | 2 | 3;
-  unlockedLevel2: boolean;
-  unlockedLevel3: boolean;
-  lastPlayed: string;
-}
-
-export interface ProgressState {
-  topics: Record<Topic, TopicProgress>;
-  totalCorrect: number;
-  totalAttempted: number;
-  streak: number;
-  lastSessionDate: string;
-}
+export type { ProgressState, TopicProgress };
 
 const DEFAULT_TOPIC_PROGRESS: TopicProgress = {
   attempted: 0,
@@ -52,29 +38,32 @@ function buildDefaultState(): ProgressState {
   };
 }
 
-const STORAGE_KEY = "math-olympiad-progress-v1";
-
 export function useProgress() {
   const [progress, setProgress] = useState<ProgressState>(buildDefaultState);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setProgress(JSON.parse(saved) as ProgressState);
+    const loadProgress = async () => {
+      try {
+        const savedProgress = await dbService.getProgress();
+        setProgress(savedProgress);
+      } catch (error) {
+        console.error('Failed to load progress:', error);
+      } finally {
+        setIsLoading(false);
       }
-    } catch {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    };
+
+    loadProgress();
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // storage full or unavailable
+    if (!isLoading) {
+      dbService.saveProgress(progress).catch(error => {
+        console.error('Failed to save progress:', error);
+      });
     }
-  }, [progress]);
+  }, [progress, isLoading]);
 
   const recordAttempt = useCallback((topic: Topic, isCorrect: boolean) => {
     setProgress((prev) => {
@@ -126,10 +115,15 @@ export function useProgress() {
     [progress]
   );
 
-  const resetProgress = useCallback(() => {
-    setProgress(buildDefaultState());
-    localStorage.removeItem(STORAGE_KEY);
+  const resetProgress = useCallback(async () => {
+    const defaultState = buildDefaultState();
+    setProgress(defaultState);
+    try {
+      await dbService.saveProgress(defaultState);
+    } catch (error) {
+      console.error('Failed to reset progress:', error);
+    }
   }, []);
 
-  return { progress, recordAttempt, getMaxLevelForTopic, getAccuracy, resetProgress };
+  return { progress, recordAttempt, getMaxLevelForTopic, getAccuracy, resetProgress, isLoading };
 }

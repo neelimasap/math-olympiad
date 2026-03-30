@@ -1,5 +1,16 @@
 import { ALL_QUESTIONS, type Question, type Topic } from "./math-questions";
 
+const STARTER_LEVEL_ONE_IDS: Record<Topic, number[]> = {
+  "number-theory": [2, 100, 102, 1],
+  fractions: [32, 175, 181, 6],
+  geometry: [127, 11, 36, 125],
+  patterns: [16, 41, 208, 201],
+  counting: [21, 45, 150, 161],
+  strategies: [49, 225, 233, 50],
+};
+
+export type LevelOneTrack = "starter" | "challenge";
+
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -40,6 +51,20 @@ function buildWeightedPool(pool: Question[], maxLevel: 1 | 2 | 3): Question[] {
   });
 }
 
+function prioritizeStarterLevelOne(pool: Question[], topic: Topic): Question[] {
+  const starterIds = new Set(STARTER_LEVEL_ONE_IDS[topic]);
+  const starter = pool.filter((q) => q.level === 1 && starterIds.has(q.id));
+  const regularLevelOne = pool.filter((q) => q.level === 1 && !starterIds.has(q.id));
+  const higherLevel = pool.filter((q) => q.level > 1);
+
+  return [...shuffle(starter), ...shuffle(regularLevelOne), ...shuffle(higherLevel)];
+}
+
+export function getLevelOneTrack(question: Question): LevelOneTrack | null {
+  if (question.level !== 1) return null;
+  return STARTER_LEVEL_ONE_IDS[question.topic].includes(question.id) ? "starter" : "challenge";
+}
+
 export function getAdaptiveQuestions(
   topic: Topic,
   maxLevel: 1 | 2 | 3,
@@ -48,7 +73,11 @@ export function getAdaptiveQuestions(
   const pool = ALL_QUESTIONS.filter(
     (q) => q.topic === topic && q.level <= maxLevel
   );
-  return buildWeightedPool(pool, maxLevel).slice(0, sessionSize);
+  const weighted = buildWeightedPool(pool, maxLevel);
+  if (maxLevel === 1) {
+    return prioritizeStarterLevelOne(weighted, topic).slice(0, sessionSize);
+  }
+  return weighted.slice(0, sessionSize);
 }
 
 export function getLevelUpMessage(

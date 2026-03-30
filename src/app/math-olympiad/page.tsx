@@ -20,6 +20,7 @@ import { getAdaptiveQuestions, getLevelOneTrack, getLevelUpMessage } from "@/lib
 import { buildCoachExplanation } from "@/lib/mathCoach";
 import { topicConfig, type Question, type Topic } from "@/lib/math-questions";
 import { useProgress } from "@/hooks/useProgress";
+import { useDailyStreak } from "@/hooks/useDailyStreak";
 import QuestionReview from "@/components/QuestionReview";
 import SkillSheet from "@/components/SkillSheet";
 import StudyPlan from "@/components/StudyPlan";
@@ -104,6 +105,7 @@ function TimerBar({ timeLeft, total }: { timeLeft: number; total: number }) {
 
 export default function MathOlympiadPage() {
   const { progress, recordAttempt, getMaxLevelForTopic, getAccuracy, resetProgress } = useProgress();
+  const { currentStreak, todayCount, goalMetToday, dailyGoal, celebrating, recordQuestion } = useDailyStreak();
 
   const [gameState, setGameState] = useState<GameState>("home");
   const [filter, setFilter] = useState<TopicFilter>("mixed");
@@ -244,6 +246,8 @@ export default function MathOlympiadPage() {
       setStreak(0);
     }
 
+    recordQuestion();
+
     if (filter !== "mixed") {
       const prevLevel = progress.topics[filter].currentLevel;
       recordAttempt(filter, isCorrect);
@@ -331,6 +335,38 @@ export default function MathOlympiadPage() {
               ))}
             </div>
           )}
+
+          {/* Daily streak + goal */}
+          <div
+            className={`mb-4 rounded-2xl p-3 transition-all duration-300 ${celebrating ? "animate-bounce" : ""}`}
+            style={{ background: "rgba(255,255,255,0.12)", border: "1.5px solid rgba(255,255,255,0.2)" }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">🔥</span>
+                <div>
+                  <p className="font-baloo text-base font-black text-white leading-none">{currentStreak} day streak</p>
+                  <p className="text-[10px] font-bold text-white/60">keep it going!</p>
+                </div>
+              </div>
+              <div className="text-right">
+                {goalMetToday ? (
+                  <span className="rounded-full bg-emerald-400 px-2.5 py-1 text-xs font-black text-white">✓ Goal done!</span>
+                ) : (
+                  <span className="text-xs font-black text-white/80">{todayCount}/{dailyGoal} today</span>
+                )}
+              </div>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, (todayCount / dailyGoal) * 100)}%`,
+                  background: goalMetToday ? "#34d399" : "rgba(255,255,255,0.8)"
+                }}
+              />
+            </div>
+          </div>
 
           {/* Topic grid */}
           <p className="font-baloo mb-3 text-center text-xs font-black uppercase tracking-widest text-white/60">
@@ -592,6 +628,13 @@ export default function MathOlympiadPage() {
               </span>
             )}
           </div>
+
+          {currentQ.figure && (
+            <div
+              className="mb-3 overflow-hidden rounded-2xl"
+              dangerouslySetInnerHTML={{ __html: currentQ.figure }}
+            />
+          )}
 
           <p className="text-base font-semibold leading-relaxed text-gray-800">{currentQ.question}</p>
 
